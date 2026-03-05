@@ -34,7 +34,7 @@ struct SkiAreaMapScreen: View {
                     skiArea: skiArea,
                     weather: store.weather(for: skiArea.id)
                 )
-                .presentationDetents([.medium])
+                .presentationSizing(.form.fitted(horizontal: false, vertical: true))
                 .presentationDragIndicator(.visible)
             }
             .navigationTitle("Ski Areas")
