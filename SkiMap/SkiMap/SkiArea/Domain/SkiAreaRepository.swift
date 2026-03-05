@@ -8,9 +8,16 @@ final class SkiAreaRepository {
     private(set) var skiAreas: [SkiArea.Item] = []
     private(set) var isLoaded = false
 
+    private let filter: SkiArea.Filter
+
+    init(filter: SkiArea.Filter) {
+        self.filter = filter
+    }
+
     func loadIfNeeded() async throws {
         guard !isLoaded else { return }
-        skiAreas = try await SkiAreaLoader().load()
+        let all = try await SkiAreaLoader().load()
+        skiAreas = all.filter(filter.matches)
         isLoaded = true
     }
 }

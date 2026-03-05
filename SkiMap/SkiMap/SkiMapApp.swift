@@ -5,7 +5,7 @@ struct SkiMapApp: App {
     let mainCoordinator: MainCoordinator
 
     init() {
-        let repository = SkiAreaRepository()
+        let repository = SkiAreaRepository(filter: .hasWebsite)
         self.mainCoordinator = MainCoordinator(skiAreaRepository: repository)
     }
 

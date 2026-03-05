@@ -23,6 +23,30 @@ extension SkiArea {
     }
 }
 
+// MARK: - Filter
+
+extension SkiArea {
+    struct Filter: Sendable {
+        let predicate: @Sendable (Item) -> Bool
+
+        func matches(_ item: Item) -> Bool {
+            predicate(item)
+        }
+
+        func combined(with other: Filter) -> Filter {
+            Filter { item in
+                self.matches(item) && other.matches(item)
+            }
+        }
+
+        static let hasWebsite = Filter { !$0.websites.isEmpty }
+
+        static func all(_ filters: [Filter]) -> Filter {
+            filters.dropFirst().reduce(filters[0]) { $0.combined(with: $1) }
+        }
+    }
+}
+
 // MARK: - Place
 
 extension SkiArea {
