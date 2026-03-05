@@ -7,6 +7,8 @@ struct SkiAreaCardView: View {
         VStack(alignment: .leading, spacing: 16) {
             if let url = skiArea.websites.first.flatMap(URL.init(string:)) {
                 WebsiteThumbnailView(url: url)
+                    .padding(.horizontal, -16)
+                    .padding(.top, -16)
             }
             header
             if let location = locationText {

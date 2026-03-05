@@ -13,16 +13,15 @@ struct WebsiteThumbnailView: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    .frame(height: 180)
+                    .frame(height: 220)
                     .clipped()
             } else if isLoading {
                 Rectangle()
                     .fill(.quaternary)
-                    .frame(height: 180)
+                    .frame(height: 220)
                     .overlay { ProgressView() }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
         .task(id: url) {
             await fetchThumbnail()
         }
