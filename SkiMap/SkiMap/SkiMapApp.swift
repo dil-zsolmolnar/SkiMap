@@ -6,7 +6,11 @@ struct SkiMapApp: App {
 
     init() {
         let repository = SkiAreaRepository(filter: .hasWebsite)
-        self.mainCoordinator = MainCoordinator(skiAreaRepository: repository)
+        let weatherRepository = WeatherRepository()
+        self.mainCoordinator = MainCoordinator(
+            skiAreaRepository: repository,
+            weatherRepository: weatherRepository
+        )
     }
 
     var body: some Scene {

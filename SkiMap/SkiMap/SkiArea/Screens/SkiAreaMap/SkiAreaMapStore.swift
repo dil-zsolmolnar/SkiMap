@@ -11,14 +11,24 @@ final class SkiAreaMapStore {
     private var allSkiAreas: [SkiArea.Item] = []
 
     private let repository: SkiAreaRepository
+    private let weatherRepository: WeatherRepository
 
-    init(repository: SkiAreaRepository) {
+    init(repository: SkiAreaRepository, weatherRepository: WeatherRepository) {
         self.repository = repository
+        self.weatherRepository = weatherRepository
     }
 
     var selectedSkiArea: SkiArea.Item? {
         guard let id = selectedSkiAreaID else { return nil }
         return allSkiAreas.first { $0.id == id }
+    }
+
+    func hasWeather(for skiAreaID: String) -> Bool {
+        weatherRepository.hasWeather(for: skiAreaID)
+    }
+
+    func weather(for skiAreaID: String) -> SkiArea.Weather? {
+        weatherRepository.weather(for: skiAreaID)
     }
 
     func load() {
@@ -40,5 +50,19 @@ final class SkiAreaMapStore {
         }
 
         visibleSkiAreas = Array(filtered.prefix(Self.maxVisibleAnnotations))
+    }
+
+    private static let maxWeatherFetchCount = 20
+
+    func fetchWeatherForVisibleAreas() async {
+        guard visibleSkiAreas.count <= Self.maxWeatherFetchCount else { return }
+
+        await withTaskGroup(of: Void.self) { group in
+            for skiArea in visibleSkiAreas where !weatherRepository.hasWeather(for: skiArea.id) {
+                group.addTask { @MainActor in
+                    await self.weatherRepository.fetchWeather(for: skiArea)
+                }
+            }
+        }
     }
 }

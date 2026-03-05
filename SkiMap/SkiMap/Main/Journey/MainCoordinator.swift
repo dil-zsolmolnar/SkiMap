@@ -11,14 +11,16 @@ final class MainCoordinator {
     var selectedTab: Tab = .map
 
     private(set) var skiAreaRepository: SkiAreaRepository
+    private let weatherRepository: WeatherRepository
 
     @ObservationIgnored
     lazy var skiAreaMapStore: SkiAreaMapStore = {
-        SkiAreaMapStore(repository: skiAreaRepository)
+        SkiAreaMapStore(repository: skiAreaRepository, weatherRepository: weatherRepository)
     }()
 
-    init(skiAreaRepository: SkiAreaRepository) {
+    init(skiAreaRepository: SkiAreaRepository, weatherRepository: WeatherRepository) {
         self.skiAreaRepository = skiAreaRepository
+        self.weatherRepository = weatherRepository
     }
 
     var isDataLoaded: Bool {

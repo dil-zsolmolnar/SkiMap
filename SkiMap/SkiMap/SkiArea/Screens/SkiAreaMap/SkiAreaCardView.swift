@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SkiAreaCardView: View {
     let skiArea: SkiArea.Item
+    var weather: SkiArea.Weather?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -15,6 +16,9 @@ struct SkiAreaCardView: View {
                 Label(location, systemImage: "mappin")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+            }
+            if let weather {
+                weatherSection(weather)
             }
             activitiesRow
             if let stats = skiArea.statistics {
@@ -72,6 +76,30 @@ struct SkiAreaCardView: View {
                     systemImage: activityIcon(activity)
                 )
                 .font(.subheadline)
+            }
+        }
+    }
+
+    // MARK: - Weather
+
+    @ViewBuilder
+    private func weatherSection(_ weather: SkiArea.Weather) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                HStack(spacing: 12) {
+                    Text(weather.weatherDescription)
+                        .font(.subheadline)
+                    Text("\(Int(weather.temperature))°C")
+                        .font(.subheadline.weight(.medium))
+                }
+            } icon: {
+                Image(systemName: weather.weatherIcon)
+            }
+            Label {
+                Text("\(Int(weather.snowDepthCentimeters)) cm")
+                    .font(.subheadline)
+            } icon: {
+                Image(systemName: "snowflake")
             }
         }
     }

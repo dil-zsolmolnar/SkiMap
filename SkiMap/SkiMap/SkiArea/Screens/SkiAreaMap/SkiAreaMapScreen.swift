@@ -14,19 +14,26 @@ struct SkiAreaMapScreen: View {
                         longitude: skiArea.longitude
                     )
                 )
+                .tint(store.hasWeather(for: skiArea.id) ? .blue : .red)
                 .tag(skiArea.id)
             }
         }
         .onMapCameraChange(frequency: .onEnd) { context in
             store.updateVisibleRegion(context.region)
+            Task {
+                await store.fetchWeatherForVisibleAreas()
+            }
         }
         .sheet(item: Binding(
             get: { store.selectedSkiArea },
             set: { _ in store.selectedSkiAreaID = nil }
         )) { skiArea in
-            SkiAreaCardView(skiArea: skiArea)
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
+            SkiAreaCardView(
+                skiArea: skiArea,
+                weather: store.weather(for: skiArea.id)
+            )
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
         .task {
             store.load()
