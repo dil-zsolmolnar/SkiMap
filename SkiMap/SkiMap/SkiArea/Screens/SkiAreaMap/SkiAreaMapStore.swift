@@ -7,12 +7,18 @@ final class SkiAreaMapStore {
     private static let maxVisibleAnnotations = 200
 
     private(set) var visibleSkiAreas: [SkiArea.Item] = []
+    var selectedSkiAreaID: String?
     private var allSkiAreas: [SkiArea.Item] = []
 
     private let repository: SkiAreaRepository
 
     init(repository: SkiAreaRepository) {
         self.repository = repository
+    }
+
+    var selectedSkiArea: SkiArea.Item? {
+        guard let id = selectedSkiAreaID else { return nil }
+        return allSkiAreas.first { $0.id == id }
     }
 
     func load() {
