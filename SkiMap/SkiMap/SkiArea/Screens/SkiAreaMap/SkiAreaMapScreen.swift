@@ -6,7 +6,7 @@ struct SkiAreaMapScreen: View {
 
     var body: some View {
         Map {
-            ForEach(store.skiAreas) { skiArea in
+            ForEach(store.visibleSkiAreas) { skiArea in
                 Marker(
                     skiArea.name ?? "",
                     coordinate: CLLocationCoordinate2D(
@@ -15,6 +15,9 @@ struct SkiAreaMapScreen: View {
                     )
                 )
             }
+        }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            store.updateVisibleRegion(context.region)
         }
         .task {
             store.load()
