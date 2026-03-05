@@ -7,7 +7,7 @@ enum SkiArea {}
 // MARK: - Item
 
 extension SkiArea {
-    struct Item: Codable, Identifiable {
+    struct Item: Codable, Identifiable, Sendable {
         var id: String
         var name: String?
         var status: String?
@@ -26,16 +26,16 @@ extension SkiArea {
 // MARK: - Place
 
 extension SkiArea {
-    struct Place: Codable {
+    struct Place: Codable, Sendable {
         var iso3166_2: String?
         var iso3166_1Alpha2: String?
         var localized: Localized?
 
-        struct Localized: Codable {
+        struct Localized: Codable, Sendable {
             var en: LocalizedInfo?
         }
 
-        struct LocalizedInfo: Codable {
+        struct LocalizedInfo: Codable, Sendable {
             var region: String?
             var country: String?
             var locality: String?
@@ -46,12 +46,12 @@ extension SkiArea {
 // MARK: - Source
 
 extension SkiArea {
-    struct Source: Codable {
+    struct Source: Codable, Sendable {
         var id: FlexibleID?
         var type: String?
     }
 
-    enum FlexibleID: Codable {
+    enum FlexibleID: Codable, Sendable {
         case int(Int)
         case string(String)
 
@@ -77,35 +77,35 @@ extension SkiArea {
 // MARK: - Statistics
 
 extension SkiArea {
-    struct Statistics: Codable {
+    struct Statistics: Codable, Sendable {
         var maxElevation: Double?
         var minElevation: Double?
         var runs: RunStatistics?
         var lifts: LiftStatistics?
     }
 
-    struct RunStatistics: Codable {
+    struct RunStatistics: Codable, Sendable {
         var byActivity: [String: ActivityRuns]?
         var maxElevation: Double?
         var minElevation: Double?
     }
 
-    struct ActivityRuns: Codable {
+    struct ActivityRuns: Codable, Sendable {
         var byDifficulty: [String: DifficultyStats]?
     }
 
-    struct DifficultyStats: Codable {
+    struct DifficultyStats: Codable, Sendable {
         var count: Int?
         var lengthInKm: Double?
     }
 
-    struct LiftStatistics: Codable {
+    struct LiftStatistics: Codable, Sendable {
         var byType: [String: LiftTypeStats]?
         var maxElevation: Double?
         var minElevation: Double?
     }
 
-    struct LiftTypeStats: Codable {
+    struct LiftTypeStats: Codable, Sendable {
         var count: Int?
     }
 }

@@ -9,9 +9,8 @@ final class MainCoordinator {
     }
 
     var selectedTab: Tab = .map
-    private(set) var isDataLoaded = false
 
-    private let skiAreaRepository: SkiAreaRepository
+    private(set) var skiAreaRepository: SkiAreaRepository
 
     @ObservationIgnored
     lazy var skiAreaMapStore: SkiAreaMapStore = {
@@ -22,12 +21,15 @@ final class MainCoordinator {
         self.skiAreaRepository = skiAreaRepository
     }
 
+    var isDataLoaded: Bool {
+        skiAreaRepository.isLoaded
+    }
+
     func loadData() async {
         do {
             try await skiAreaRepository.loadIfNeeded()
         } catch {
             print("Ski area load failed: \(error)")
         }
-        isDataLoaded = true
     }
 }
