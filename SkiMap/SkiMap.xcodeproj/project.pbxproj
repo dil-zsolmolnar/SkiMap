@@ -208,6 +208,9 @@
 			);
 			mainGroup = B245A8AB2F599639005E469A;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B245A90F2F599FDF005E469A /* XCRemoteSwiftPackageReference "Swinject" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B245A8B52F599639005E469A /* Products */;
 			projectDirPath = "";
@@ -628,6 +631,17 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B245A90F2F599FDF005E469A /* XCRemoteSwiftPackageReference "Swinject" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Swinject/Swinject";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = B245A8AC2F599639005E469A /* Project object */;
 }
