@@ -5,34 +5,36 @@ struct SkiAreaCardView: View {
     var weather: SkiArea.Weather?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if let url = skiArea.websites.first.flatMap(URL.init(string:)) {
-                WebsiteThumbnailView(url: url)
-                    .padding(.horizontal, -16)
-                    .padding(.top, -16)
-            }
-            header
-            if let location = locationText {
-                Label(location, systemImage: "mappin")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            if let weather {
-                weatherSection(weather)
-            }
-            activitiesRow
-            if let stats = skiArea.statistics {
-                statsSection(stats)
-            }
-            if let url = skiArea.websites.first.flatMap(URL.init(string:)) {
-                Link(destination: url) {
-                    Label("Website", systemImage: "safari")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let url = skiArea.websites.first.flatMap(URL.init(string:)) {
+                    WebsiteThumbnailView(url: url)
+                        .padding(.horizontal, -16)
+                        .padding(.top, -16)
                 }
-                .font(.subheadline)
+                header
+                if let location = locationText {
+                    Label(location, systemImage: "mappin")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                if let weather {
+                    weatherSection(weather)
+                }
+                activitiesRow
+                if let stats = skiArea.statistics {
+                    statsSection(stats)
+                }
+                if let url = skiArea.websites.first.flatMap(URL.init(string:)) {
+                    Link(destination: url) {
+                        Label("Website", systemImage: "safari")
+                    }
+                    .font(.subheadline)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
     }
 
     // MARK: - Header
@@ -84,24 +86,22 @@ struct SkiAreaCardView: View {
 
     @ViewBuilder
     private func weatherSection(_ weather: SkiArea.Weather) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 16) {
             Label {
-                HStack(spacing: 12) {
+                HStack(spacing: 4) {
                     Text(weather.weatherDescription)
-                        .font(.subheadline)
+                    Text("·")
+                        .foregroundStyle(.tertiary)
                     Text("\(Int(weather.temperature))°C")
-                        .font(.subheadline.weight(.medium))
+                        .fontWeight(.medium)
                 }
             } icon: {
                 Image(systemName: weather.weatherIcon)
             }
-            Label {
-                Text("\(Int(weather.snowDepthCentimeters)) cm")
-                    .font(.subheadline)
-            } icon: {
-                Image(systemName: "snowflake")
-            }
+            Spacer()
+            Label("\(Int(weather.snowDepthCentimeters)) cm", systemImage: "snowflake")
         }
+        .font(.subheadline)
     }
 
     // MARK: - Statistics
