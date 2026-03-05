@@ -50,6 +50,11 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		B245A90E2F599E9B005E469A /* docs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = docs;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,6 +85,7 @@
 		B245A8AB2F599639005E469A = {
 			isa = PBXGroup;
 			children = (
+				B245A90E2F599E9B005E469A /* docs */,
 				B245A8DF2F599D85005E469A /* Resources */,
 				B245A8B62F599639005E469A /* SkiMap */,
 				B245A8C42F59963A005E469A /* SkiMapTests */,
