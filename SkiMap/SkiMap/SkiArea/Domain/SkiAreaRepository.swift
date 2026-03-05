@@ -1,20 +1,32 @@
 import Foundation
-import SwiftData
 
-// MARK: - GeoJSON Envelope
+// MARK: - GeoJSON DTOs
 
 private struct GeoJSONFeatureCollection: Decodable {
     var features: [GeoJSONFeature]
 }
 
 private struct GeoJSONFeature: Decodable {
-    var properties: SkiAreaItem
+    var properties: GeoJSONProperties
     var geometry: GeoJSONGeometry
 }
 
-private enum GeoJSONGeometry: Decodable {
-    case point(longitude: Double, latitude: Double)
-    case polygon(coordinates: [[[Double]]])
+private struct GeoJSONProperties: Decodable {
+    var id: String
+    var name: String?
+    var status: String?
+    var activities: [String]?
+    var websites: [String]?
+    var wikidataID: String?
+    var runConvention: String?
+    var places: [SkiArea.Place]?
+    var sources: [SkiArea.Source]?
+    var statistics: SkiArea.Statistics?
+}
+
+private struct GeoJSONGeometry: Decodable {
+    var latitude: Double
+    var longitude: Double
 
     private enum CodingKeys: String, CodingKey {
         case type, coordinates
@@ -23,52 +35,38 @@ private enum GeoJSONGeometry: Decodable {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let type = try container.decode(String.self, forKey: .type)
+
         switch type {
         case "Point":
             let coords = try container.decode([Double].self, forKey: .coordinates)
             guard coords.count >= 2 else {
-                throw DecodingError.dataCorruptedError(
-                    forKey: .coordinates, in: container,
-                    debugDescription: "Point coordinates must have at least 2 values"
-                )
+                latitude = 0; longitude = 0; return
             }
-            self = .point(longitude: coords[0], latitude: coords[1])
+            longitude = coords[0]
+            latitude = coords[1]
+
         case "Polygon":
             let coords = try container.decode([[[Double]]].self, forKey: .coordinates)
-            self = .polygon(coordinates: coords)
+            let ring = coords.first ?? []
+            guard !ring.isEmpty else {
+                latitude = 0; longitude = 0; return
+            }
+            latitude = ring.map { $0[1] }.reduce(0, +) / Double(ring.count)
+            longitude = ring.map { $0[0] }.reduce(0, +) / Double(ring.count)
+
+        case "MultiPolygon":
+            let coords = try container.decode([[[[Double]]]].self, forKey: .coordinates)
+            let allPoints = coords.compactMap(\.first).flatMap { $0 }
+            guard !allPoints.isEmpty else {
+                latitude = 0; longitude = 0; return
+            }
+            latitude = allPoints.map { $0[1] }.reduce(0, +) / Double(allPoints.count)
+            longitude = allPoints.map { $0[0] }.reduce(0, +) / Double(allPoints.count)
+
         default:
-            throw DecodingError.dataCorruptedError(
-                forKey: .type, in: container,
-                debugDescription: "Unsupported geometry type: \(type)"
-            )
+            latitude = 0; longitude = 0
         }
     }
-
-    var latitude: Double {
-        switch self {
-        case .point(_, let latitude):
-            return latitude
-        case .polygon(let coordinates):
-            guard let ring = coordinates.first, !ring.isEmpty else { return 0 }
-            return ring.map { $0[1] }.reduce(0, +) / Double(ring.count)
-        }
-    }
-
-    var longitude: Double {
-        switch self {
-        case .point(let longitude, _):
-            return longitude
-        case .polygon(let coordinates):
-            guard let ring = coordinates.first, !ring.isEmpty else { return 0 }
-            return ring.map { $0[0] }.reduce(0, +) / Double(ring.count)
-        }
-    }
-}
-
-// MARK: - Error
-
-enum SkiAreaImportError: Error {
-    case resourceNotFound
 }
 
 // MARK: - Repository
@@ -76,37 +74,44 @@ enum SkiAreaImportError: Error {
 @MainActor
 @Observable
 final class SkiAreaRepository {
-    private let modelContainer: ModelContainer
+    private(set) var skiAreas: [SkiArea.Item] = []
 
-    init(modelContainer: ModelContainer) {
-        self.modelContainer = modelContainer
-    }
+    func loadIfNeeded() async throws {
+        guard skiAreas.isEmpty else { return }
 
-    func importIfNeeded() async throws {
-        let context = modelContainer.mainContext
-        let count = try context.fetchCount(FetchDescriptor<SkiAreaItem>())
-        guard count == 0 else { return }
-
-        let container = modelContainer
-        try await Task.detached {
+        let items = try await Task.detached {
             guard let url = Bundle.main.url(forResource: "ski_areas", withExtension: "geojson") else {
-                throw SkiAreaImportError.resourceNotFound
+                throw SkiAreaError.resourceNotFound
             }
-
             let data = try Data(contentsOf: url)
-            let featureCollection = try JSONDecoder().decode(GeoJSONFeatureCollection.self, from: data)
-
-            let context = ModelContext(container)
-            context.autosaveEnabled = false
-
-            for feature in featureCollection.features {
-                let item = feature.properties
-                item.latitude = feature.geometry.latitude
-                item.longitude = feature.geometry.longitude
-                context.insert(item)
-            }
-
-            try context.save()
+            let collection = try JSONDecoder().decode(GeoJSONFeatureCollection.self, from: data)
+            return collection.features.map(Self.map)
         }.value
+
+        skiAreas = items
     }
+
+    private static func map(_ feature: GeoJSONFeature) -> SkiArea.Item {
+        let props = feature.properties
+        return SkiArea.Item(
+            id: props.id,
+            name: props.name,
+            status: props.status,
+            activities: props.activities ?? [],
+            websites: props.websites ?? [],
+            wikidataID: props.wikidataID,
+            runConvention: props.runConvention,
+            latitude: feature.geometry.latitude,
+            longitude: feature.geometry.longitude,
+            places: props.places ?? [],
+            sources: props.sources ?? [],
+            statistics: props.statistics
+        )
+    }
+}
+
+// MARK: - Error
+
+enum SkiAreaError: Error {
+    case resourceNotFound
 }

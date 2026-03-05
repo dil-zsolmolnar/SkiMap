@@ -1,35 +1,17 @@
-//
-//  SkiMapApp.swift
-//  SkiMap
-//
-//  Created by Zsolt Molnár on 2026. 03. 05..
-//
-
-import SwiftData
 import SwiftUI
 
 @main
 struct SkiMapApp: App {
-    let modelContainer: ModelContainer
-    let skiAreaRepository: SkiAreaRepository
+    let mainCoordinator: MainCoordinator
 
     init() {
-        let container = try! ModelContainer(for: SkiAreaItem.self)
-        self.modelContainer = container
-        self.skiAreaRepository = SkiAreaRepository(modelContainer: container)
+        let repository = SkiAreaRepository()
+        self.mainCoordinator = MainCoordinator(skiAreaRepository: repository)
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .task {
-                    do {
-                        try await skiAreaRepository.importIfNeeded()
-                    } catch {
-                        print("Ski area import failed: \(error)")
-                    }
-                }
+            MainFlow(coordinator: mainCoordinator)
         }
-        .modelContainer(modelContainer)
     }
 }
