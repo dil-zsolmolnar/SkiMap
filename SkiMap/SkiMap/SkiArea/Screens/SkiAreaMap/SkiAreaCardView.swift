@@ -5,6 +5,9 @@ struct SkiAreaCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if let url = skiArea.websites.first.flatMap(URL.init(string:)) {
+                WebsiteThumbnailView(url: url)
+            }
             header
             if let location = locationText {
                 Label(location, systemImage: "mappin")
