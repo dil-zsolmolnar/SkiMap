@@ -47,6 +47,11 @@ extension SkiArea {
         var snowDepthCentimeters: Double {
             snowDepth * 100
         }
+
+        /// 0.0 at 0 cm, 1.0 at 100+ cm
+        var snowDepthFraction: Double {
+            min(snowDepthCentimeters / 100.0, 1.0)
+        }
     }
 }
 
